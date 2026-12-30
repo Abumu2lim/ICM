@@ -131,6 +131,7 @@ class ContextEngine:
             compressed = True
             warnings = ["A long message was truncated in the middle."]
 
+        self.memory.mark_used(memory_ids)
         final = assemble()
         return ContextResult(final, self.count(final), original, budget + extra_tokens,
                              memory_ids, compressed, warnings)

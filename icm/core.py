@@ -1,7 +1,7 @@
 from .config import Settings
 from .engines.compression import Compressor
 from .engines.context import ContextEngine
-from .engines.memory import MemoryEngine
+from .memory import MemoryEngine
 from .providers.embeddings.local import LocalEmbeddingProvider
 from .providers.embeddings.remote import RemoteEmbeddingProvider
 from .providers.llm.lm_studio import LMStudioProvider
@@ -31,11 +31,12 @@ class ICM:
             s, self.tokenizer, self.memory,
             Compressor(self.tokenizer, s.compression_mode, self.llm))
 
-    def add_memory(self, content, category="general", importance=0.5, metadata=None):
-        return self.memory.add(content, category, importance, metadata)
+    def add_memory(self, content, category="general", importance=0.5, metadata=None,
+                   type="fact", days=None):
+        return self.memory.add(content, category, importance, metadata, type, days)
 
-    def search_memory(self, query, limit=8, category=None):
-        return self.memory.search(query, limit, category)
+    def search_memory(self, query, limit=8, category=None, type=None, since_days=None):
+        return self.memory.search(query, limit, category, type, since_days)
 
     def build_context(self, messages, query=None, token_budget=None, **kwargs):
         return self.context.build(messages, query, token_budget, **kwargs)

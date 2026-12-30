@@ -11,6 +11,9 @@ class MemoryRecord:
     created_at: str
     metadata: dict[str, Any] = field(default_factory=dict)
     score: float | None = None
+    type: str = "fact"
+    use_count: int = 0
+    status: str = "active"
 
 
 @dataclass(slots=True)

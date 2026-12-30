@@ -8,7 +8,6 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse, Response, StreamingResponse
 
 from .core import ICM
-from .dashboard import add_dashboard
 
 log = logging.getLogger("icm")
 
@@ -20,8 +19,7 @@ def error(status: int, message: str) -> JSONResponse:
 def create_app(icm: ICM | None = None, transport=None) -> FastAPI:
     manager = icm or ICM()
     s = manager.settings
-    app = FastAPI(title="ICM", version="0.2.0")
-    add_dashboard(app, manager)
+    app = FastAPI(title="ICM", version="0.3.0")
 
     def client():
         return httpx.AsyncClient(
