@@ -1,0 +1,44 @@
+from .config import Settings
+from .engines.compression import Compressor
+from .engines.context import ContextEngine
+from .engines.memory import MemoryEngine
+from .providers.embeddings.local import LocalEmbeddingProvider
+from .providers.embeddings.remote import RemoteEmbeddingProvider
+from .providers.llm.lm_studio import LMStudioProvider
+from .providers.llm.ollama import OllamaProvider
+from .providers.llm.openai import OpenAIProvider
+from .providers.tokenizers.tiktoken import TiktokenTokenizer
+from .storage import SQLiteStore
+
+LLM = {"lm_studio": LMStudioProvider, "ollama": OllamaProvider, "openai": OpenAIProvider}
+
+
+class ICM:
+    def __init__(self, db_path: str | None = None, settings: Settings | None = None):
+        self.settings = settings or Settings.from_env()
+        s = self.settings
+        self.store = SQLiteStore(db_path or s.db_path)
+        self.tokenizer = TiktokenTokenizer()
+        self.llm = LLM[s.llm_provider](s.base_url, s.model, s.api_key)
+        embeddings = None
+        if s.embedding_enabled:
+            embeddings = (
+                RemoteEmbeddingProvider(s.base_url, s.embedding_model, s.api_key)
+                if s.embedding_provider == "remote"
+                else LocalEmbeddingProvider(s.embedding_model))
+        self.memory = MemoryEngine(self.store, embeddings, s.memory_min_score)
+        self.context = ContextEngine(
+            s, self.tokenizer, self.memory,
+            Compressor(self.tokenizer, s.compression_mode, self.llm))
+
+    def add_memory(self, content, category="general", importance=0.5, metadata=None):
+        return self.memory.add(content, category, importance, metadata)
+
+    def search_memory(self, query, limit=8, category=None):
+        return self.memory.search(query, limit, category)
+
+    def build_context(self, messages, query=None, token_budget=None, **kwargs):
+        return self.context.build(messages, query, token_budget, **kwargs)
+
+    def stats(self):
+        return self.store.stats()

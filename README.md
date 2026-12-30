@@ -1,83 +1,49 @@
-# ICM — Intelligent Context Manager
+# ICM 0.2.0
 
-Local-first Python library for context budgeting, conversation history, long-term memory,
-semantic retrieval, and a small FastAPI dashboard.
+Прокси между вашим клиентом и LM Studio: сокращает историю диалога, чтобы она помещалась в контекст локальной модели.
 
-## Quick start
+    клиент -> ICM (:8000) -> LM Studio (:1234)
 
-```bash
-python -m venv .venv
-# Windows:
-.venv\Scripts\activate
-# macOS/Linux:
-source .venv/bin/activate
+## Запуск (Windows)
 
-pip install -e ".[semantic,tokens,dev]"
-icm init
-icm dashboard
-```
+    python -m venv .venv
+    .venv\Scripts\activate
+    pip install -e .[tokens]
+    rem файл .env уже в архиве, проверьте ICM_CONTEXT_LIMIT
+    icm doctor
+    icm proxy
 
-Open http://127.0.0.1:8000.
+1. В LM Studio загрузите модель и включите локальный сервер.
+2. В `.env` укажите `ICM_CONTEXT_LIMIT`, равный Context Length модели (его показывает `icm doctor`).
+3. В клиенте (Continue, Cline, Open WebUI, свой скрипт) укажите Base URL `http://127.0.0.1:8000/v1`.
 
-Configure LM Studio:
-- Start the local server in LM Studio.
-- Set `ICM_LM_STUDIO_BASE_URL` (default `http://localhost:1234/v1`).
-- Set `ICM_LM_STUDIO_MODEL` to the model identifier shown by `/v1/models`.
+Встроенный чат самой LM Studio через прокси пустить нельзя: нужен внешний клиент.
 
-## Use as a library
+Панель статистики и памяти: http://127.0.0.1:8000
 
-```python
-from icm import ICM
+## Что делается с контекстом
 
-icm = ICM("./data/icm.sqlite3")
-icm.add_memory(
-    content="The project uses FastAPI and SQLite.",
-    category="project_fact",
-    importance=0.9,
-)
+Пока история занимает меньше 75% бюджета, она передаётся без сжатия. Дальше:
 
-result = icm.build_context(
-    query="What database does the project use?",
-    messages=[{"role": "user", "content": "Help me continue the project."}],
-    token_budget=12_000,
-)
-print(result.text)
-```
+- удаляются старые блоки `<think>` и повторные копии одинакового кода;
+- старые ходы заменяются краткой сводкой;
+- если всё равно не влезает, самое длинное сообщение обрезается посередине.
 
-## Ask LM Studio
+Системный промпт и последний запрос сохраняются (запрос может быть обрезан, только если сам не помещается).
 
-```python
-from icm import ICM
-from icm.adapters.lm_studio import LMStudioClient
+Долговременная память: `icm remember "Проект использует SQLite"`. В запрос попадают только подходящие факты. Для поиска по смыслу: `pip install -e .[semantic]` и `ICM_EMBEDDING_ENABLED=true`.
 
-icm = ICM("./data/icm.sqlite3")
-context = icm.build_context(
-    query="Explain the current architecture",
-    messages=[{"role": "user", "content": "Explain the current architecture"}],
-    token_budget=12_000,
-)
+## Ограничения
 
-client = LMStudioClient()
-answer = client.chat(context.messages)
-print(answer)
-```
+- Подсчёт токенов приблизительный: у вашей модели свой токенизатор. Оставляйте запас.
+- Сводка `extractive` может потерять детали; режим `llm` делает дополнительный запрос к модели.
+- Поддерживается `/v1/chat/completions`, `/v1/models`, `/v1/embeddings`.
 
-## Important MVP limitations
+## База от 0.1.0
 
-- Token counts use `tiktoken`'s `o200k_base` when installed, otherwise a conservative
-  character-based estimate. For exact accounting, use the model's actual tokenizer/template.
-- The initial semantic backend uses local sentence-transformers embeddings and cosine
-  similarity. Cross-encoder reranking is an optional next step; the interface is designed
-  to add it without changing the public API.
-- Compression is extractive in v0.1: old turns are compacted into a structured summary.
-  It does not silently discard the source archive.
-- `sqlite-vec` is an optional dependency; this MVP stores vectors as JSON and performs
-  cosine ranking in Python for portability. A sqlite-vec backend can replace it later.
-- Do not treat a token estimate as a guarantee that a prompt fits. Reserve space for
-  chat-template overhead, tool schemas, and model output.
+Скопируйте `data/icm.sqlite3` в новую папку: память сохранится, схема обновится сама.
 
-## Safety and privacy
+## Тесты
 
-All memory is stored locally in the configured SQLite database. Embedding models are
-downloaded on first use unless already cached. Do not put secrets, passwords, API keys,
-or sensitive personal data into long-term memory.
+    pip install -e .[dev,tokens]
+    pytest
