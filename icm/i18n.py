@@ -93,6 +93,29 @@ RU = {
     "memory": "память",
     "saved": "сэкономлено",
     "New conversation.": "Новый разговор.",
+    "No saved chats.": "Сохранённых разговоров нет.",
+    "Nothing to preserve yet.": "Пока нечего сохранять.",
+    "Could not summarize, the conversation was not cleared.": "Не удалось составить сводку, разговор не очищен.",
+    "New conversation. The model keeps notes about the previous one.":
+        "Новый разговор. Модель получит заметки о прошлом.",
+    "updating the summary...": "обновляю сводку...",
+    "Summary updated (cost about {} tokens).": "Сводка обновлена (потрачено около {} токенов).",
+    "Summary not changed.": "Сводка не изменилась.",
+    "Summary mode: {}": "Режим сводки: {}",
+    "No summary yet. It appears after {} messages, or run /summary update.":
+        "Сводки пока нет. Появится после {} сообщений, или выполните /summary update.",
+    "Summary mode is on: use /summary update.": "Включён режим сводки: используйте /summary update.",
+    "on": "включено",
+    "off": "выключено",
+    "Auto compression: {}, threshold: {}": "Автосжатие: {}, порог: {}",
+    "Nothing to compress: only {} turns or fewer.": "Сжимать нечего: ходов не больше {}.",
+    "Context: {} -> {} tokens": "Контекст: {} -> {} токенов",
+    "No gain, nothing changed.": "Выигрыша нет, ничего не изменено.",
+    "Apply? [y/N] ": "Применить? [y/N] ",
+    "Compressed. The saved chat is still complete.": "Сжато. Сохранённый разговор остался полным.",
+    "No chat #{}.": "Разговора #{} нет.",
+    "Chat #{} deleted.": "Разговор #{} удалён.",
+    "Chat #{} opened.": "Открыт разговор #{}.",
     "Error: {}": "Ошибка: {}",
 }
 
@@ -105,7 +128,15 @@ HELP = {
   /context [size]   show or change the context size
   /stats            tokens saved
   /lang ru|en       language
+  /summary          show summary and facts
+  /summary on|off, update, undo, reset
+  /compress [N]     shorten the chat, keep N turns
+  /compress auto on|off, threshold N, status
+  /chat             saved chats
+  /chat N           open a chat
+  /chat delete N    delete a chat
   /clear            start a new conversation
+  /clear --preserve new one, keeping notes
   /exit             quit (Ctrl+C stops an answer)""",
     "ru": """  /memory [текст]    показать память или найти
   /remember текст    сохранить в память
@@ -115,7 +146,15 @@ HELP = {
   /context [размер]  показать или изменить контекст
   /stats             сколько токенов сэкономлено
   /lang ru|en        язык
+  /summary           показать сводку и факты
+  /summary on|off, update, undo, reset
+  /compress [N]      сжать разговор, оставить N ходов
+  /compress auto on|off, threshold N, status
+  /chat              сохранённые разговоры
+  /chat N            открыть разговор
+  /chat delete N     удалить разговор
   /clear             новый разговор
+  /clear --preserve  новый, с заметками о прошлом
   /exit              выход (Ctrl+C останавливает ответ)""",
 }
 

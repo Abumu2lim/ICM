@@ -37,7 +37,10 @@ class Settings:
     memory_search_limit: int = 6
     memory_min_score: float = 0.20
 
-    compression_enabled: bool = True
+    compression_enabled: bool = True  # off: compress only when it would not fit
+    history_mode: str = "standard"  # standard | summary
+    summary_every: int = 3  # new old turns before the summary is rewritten
+    compression_threshold: int = 0  # tokens; 0 means compression_ratio of the budget
     compression_mode: str = "extractive"  # extractive | llm
     max_summary_tokens: int = 1024
 

@@ -91,8 +91,13 @@ class ContextEngine:
             return head + body
 
         compressed = False
-        trigger = int(budget * s.compression_ratio)
-        if s.compression_enabled and self.count(assemble()) > trigger and history:
+        if not s.compression_enabled:
+            trigger = budget
+        elif s.compression_threshold > 0:
+            trigger = min(s.compression_threshold, budget)
+        else:
+            trigger = int(budget * s.compression_ratio)
+        if self.count(assemble()) > trigger and history:
             flat = strip_noise([m for turn in turns for m in turn])
             iterator = iter(flat)
             turns = [[next(iterator) for _ in turn] for turn in turns]

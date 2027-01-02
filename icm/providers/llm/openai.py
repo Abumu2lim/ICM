@@ -22,11 +22,15 @@ class OpenAIProvider(LLMProvider):
             payload.setdefault("model", self.model)
         return payload
 
+    last_usage: dict | None = None  # exact token counts of the last generate()
+
     def generate(self, messages, **kwargs) -> str:
         response = httpx.post(f"{self.base_url}/chat/completions", headers=self.headers,
                               json=self._payload(messages, kwargs), timeout=self.timeout)
         response.raise_for_status()
-        return response.json()["choices"][0]["message"]["content"] or ""
+        data = response.json()
+        self.last_usage = data.get("usage")
+        return data["choices"][0]["message"]["content"] or ""
 
     def stream(self, messages, **kwargs):
         """Yield ("content" | "reasoning", text) pieces as the model writes."""

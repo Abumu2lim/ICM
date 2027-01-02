@@ -19,7 +19,7 @@ def error(status: int, message: str) -> JSONResponse:
 def create_app(icm: ICM | None = None, transport=None) -> FastAPI:
     manager = icm or ICM()
     s = manager.settings
-    app = FastAPI(title="ICM", version="0.3.5")
+    app = FastAPI(title="ICM", version="0.4.0")
 
     def client():
         return httpx.AsyncClient(

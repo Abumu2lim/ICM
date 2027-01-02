@@ -1,6 +1,6 @@
 import sqlite3
 
-VERSION = 6
+VERSION = 8
 
 
 def migrate(db: sqlite3.Connection) -> None:
@@ -31,6 +31,20 @@ def migrate(db: sqlite3.Connection) -> None:
             memory_id INTEGER NOT NULL,
             content TEXT NOT NULL,
             changed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)""")
+    db.execute(
+        """CREATE TABLE IF NOT EXISTS chats (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            title TEXT NOT NULL,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)""")
+    db.execute(
+        """CREATE TABLE IF NOT EXISTS chat_messages (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            chat_id INTEGER NOT NULL,
+            role TEXT NOT NULL,
+            content TEXT NOT NULL)""")
+    db.execute("CREATE TABLE IF NOT EXISTS chat_state "
+               "(chat_id INTEGER PRIMARY KEY, versions TEXT NOT NULL)")
     db.execute(
         """CREATE TABLE IF NOT EXISTS usage_events (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
