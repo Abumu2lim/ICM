@@ -1,3 +1,4 @@
+import json
 from typing import Any
 
 import httpx
@@ -26,6 +27,28 @@ class OpenAIProvider(LLMProvider):
                               json=self._payload(messages, kwargs), timeout=self.timeout)
         response.raise_for_status()
         return response.json()["choices"][0]["message"]["content"] or ""
+
+    def stream(self, messages, **kwargs):
+        """Yield ("content" | "reasoning", text) pieces as the model writes."""
+        payload = self._payload(messages, {**kwargs, "stream": True})
+        with httpx.stream("POST", f"{self.base_url}/chat/completions", headers=self.headers,
+                          json=payload, timeout=self.timeout) as response:
+            if response.status_code >= 400:
+                response.read()
+                raise RuntimeError(response.text[:300])
+            for line in response.iter_lines():
+                if not line.startswith("data:"):
+                    continue
+                data = line[5:].strip()
+                if data == "[DONE]":
+                    break
+                choices = json.loads(data).get("choices") or []
+                delta = (choices[0].get("delta") or {}) if choices else {}
+                reasoning = delta.get("reasoning_content") or delta.get("reasoning")
+                if reasoning:
+                    yield "reasoning", reasoning
+                if delta.get("content"):
+                    yield "content", delta["content"]
 
     async def agenerate(self, messages, **kwargs) -> str:
         async with httpx.AsyncClient(timeout=self.timeout) as client:

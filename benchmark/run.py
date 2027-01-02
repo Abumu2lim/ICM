@@ -26,7 +26,7 @@ def main() -> None:
     rows = []
     with tempfile.TemporaryDirectory() as tmp:
         for case in build_cases(kind):
-            settings = Settings.from_env(str(ROOT / ".env"))  # same embedding settings as the app
+            settings = Settings.from_env()  # same embedding settings as the app
             settings.context_limit = limit
             settings.reserved_output_tokens = reserved
             icm = ICM(str(Path(tmp) / "bench.db"), settings)
@@ -54,7 +54,7 @@ def main() -> None:
     compressed = [r for r in rows if r["compressed"]]
     summary = {
         "set": kind,
-        "embeddings": Settings.from_env(str(ROOT / ".env")).embedding_enabled,
+        "embeddings": Settings.from_env().embedding_enabled,
         "limit": limit,
         "reserved": reserved,
         "cases": len(rows),

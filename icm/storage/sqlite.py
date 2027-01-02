@@ -114,6 +114,11 @@ class SQLiteStore:
             db.execute("INSERT INTO usage_events(input_tokens,compression_saved_tokens) "
                        "VALUES(?,?)", (input_tokens, saved_tokens))
 
+    def last_input_tokens(self) -> int:
+        with self.connect() as db:
+            row = db.execute("SELECT input_tokens FROM usage_events ORDER BY id DESC LIMIT 1").fetchone()
+        return row[0] if row else 0
+
     def stats(self) -> dict[str, int]:
         with self.connect() as db:
             memories = db.execute("SELECT COUNT(*) FROM memories").fetchone()[0]

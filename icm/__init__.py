@@ -3,4 +3,4 @@ from .core import ICM
 from .models import ContextResult, MemoryRecord
 
 __all__ = ["ICM", "Settings", "ContextResult", "MemoryRecord"]
-__version__ = "0.3.0"
+__version__ = "0.3.5"

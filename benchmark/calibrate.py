@@ -36,7 +36,7 @@ UNRELATED = [
 
 
 def main() -> None:
-    s = Settings.from_env(str(ROOT / ".env"))
+    s = Settings.from_env()
     model = RemoteEmbeddingProvider(s.base_url, s.embedding_model, s.api_key)
     print("model:", s.embedding_model)
     for name, q_prefix, p_prefix in (("plain", "", ""), ("e5", "query: ", "passage: ")):

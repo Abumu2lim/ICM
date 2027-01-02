@@ -1,4 +1,4 @@
-from .config import Settings
+from .config import Settings, save_env
 from .engines.compression import Compressor
 from .engines.context import ContextEngine
 from .memory import MemoryEngine
@@ -17,7 +17,7 @@ class ICM:
     def __init__(self, db_path: str | None = None, settings: Settings | None = None):
         self.settings = settings or Settings.from_env()
         s = self.settings
-        self.store = SQLiteStore(db_path or s.db_path)
+        self.store = SQLiteStore(db_path or s.resolved_db_path())
         self.tokenizer = TiktokenTokenizer()
         self.llm = LLM[s.llm_provider](s.base_url, s.model, s.api_key)
         embeddings = None
@@ -40,6 +40,16 @@ class ICM:
 
     def build_context(self, messages, query=None, token_budget=None, **kwargs):
         return self.context.build(messages, query, token_budget, **kwargs)
+
+    def refresh_context(self, model: str | None = None) -> None:
+        """Follow the context size of the model loaded in LM Studio."""
+        s = self.settings
+        if not s.context_auto or s.llm_provider != "lm_studio":
+            return
+        length = self.llm.loaded_context_length(model)
+        if length and length != s.context_limit:
+            s.context_limit = length
+            save_env("ICM_CONTEXT_LIMIT", length)
 
     def stats(self):
         return self.store.stats()

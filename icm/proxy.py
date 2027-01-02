@@ -19,7 +19,7 @@ def error(status: int, message: str) -> JSONResponse:
 def create_app(icm: ICM | None = None, transport=None) -> FastAPI:
     manager = icm or ICM()
     s = manager.settings
-    app = FastAPI(title="ICM", version="0.3.0")
+    app = FastAPI(title="ICM", version="0.3.5")
 
     def client():
         return httpx.AsyncClient(
@@ -66,6 +66,7 @@ def create_app(icm: ICM | None = None, transport=None) -> FastAPI:
             extra = 0
             if payload.get("tools"):
                 extra = manager.tokenizer.count_text(json.dumps(payload["tools"]))
+            await run_in_threadpool(manager.refresh_context, payload.get("model"))
             budget = None
             requested = payload.get("max_completion_tokens") or payload.get("max_tokens")
             if isinstance(requested, int) and requested > 0:

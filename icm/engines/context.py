@@ -38,7 +38,7 @@ class ContextEngine:
         validate_messages(messages)
         s = self.settings
         if budget is None:
-            budget = s.context_limit - s.reserved_output_tokens
+            budget = s.context_limit - min(s.reserved_output_tokens, s.context_limit // 2)
         budget -= extra_tokens  # tool schemas
         if budget <= 0:
             raise ValueError("No token budget left for messages")
